@@ -1,28 +1,21 @@
-import os
-import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
+
+import pytest
 
 import utils
 
 
-class TestUtils(unittest.TestCase):
-    def test_parse_lines(self):
-        assert utils.parse_lines(int, "1\n2\n3") == [1, 2, 3]
-        assert utils.parse_lines(str.upper, "hello\nworld") == ["HELLO", "WORLD"]
+def test_parse_lines():
+    assert utils.parse_lines(int, "1\n2\n3") == [1, 2, 3]
+    assert utils.parse_lines(str.upper, "hello\nworld") == ["HELLO", "WORLD"]
 
-    def test_read_input(self):
-        with TemporaryDirectory() as tmpdir:
-            resources_dir = Path(tmpdir) / "resources"
-            resources_dir.mkdir()
-            test_file = resources_dir / "1.txt"
-            test_file.write_text("test content")
 
-            # Temporarily change working directory for this test
-            original_cwd = Path.cwd()
-            try:
-                os.chdir(tmpdir)
-                content = utils.read_input(1)
-                assert content == "test content"
-            finally:
-                os.chdir(original_cwd)
+def test_read_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    resources_dir = tmp_path / "resources"
+    resources_dir.mkdir()
+    test_file = resources_dir / "1.txt"
+    test_file.write_text("test content")
+
+    monkeypatch.chdir(tmp_path)
+    content = utils.read_input(1)
+    assert content == "test content"
