@@ -8,10 +8,8 @@ import utils
 
 class TestUtils(unittest.TestCase):
     def test_parse_lines(self):
-        self.assertEqual(utils.parse_lines(int, "1\n2\n3"), [1, 2, 3])
-        self.assertEqual(
-            utils.parse_lines(str.upper, "hello\nworld"), ["HELLO", "WORLD"]
-        )
+        assert utils.parse_lines(int, "1\n2\n3") == [1, 2, 3]
+        assert utils.parse_lines(str.upper, "hello\nworld") == ["HELLO", "WORLD"]
 
     def test_read_input(self):
         with TemporaryDirectory() as tmpdir:
@@ -25,6 +23,6 @@ class TestUtils(unittest.TestCase):
             try:
                 os.chdir(tmpdir)
                 content = utils.read_input(1)
-                self.assertEqual(content, "test content")
+                assert content == "test content"
             finally:
                 os.chdir(original_cwd)
