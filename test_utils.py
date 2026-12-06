@@ -19,7 +19,7 @@ class TestUtils(unittest.TestCase):
             test_file.write_text("test content")
 
             # Temporarily change working directory for this test
-            original_cwd = os.getcwd()
+            original_cwd = Path.cwd()
             try:
                 os.chdir(tmpdir)
                 content = utils.read_input(1)
