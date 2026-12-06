@@ -3,12 +3,6 @@ name = "advent"
 version = "0"
 requires-python = ">=3.15"
 
-[tool.ty.rules]
-dynamic-function-decorator-return = "error"
-missing-type-argument = "error"
-possibly-unresolved-reference = "warn"
-unsound-return = "error"
-
 [tool.ruff.lint]
 extend-select = ["ANN", "PYI"]
 preview = true
@@ -19,3 +13,9 @@ preview = true
 	# Test functions don't need explicit return types
 	"missing-return-type-public-function",
 ]
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-return = "error"
