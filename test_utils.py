@@ -16,7 +16,7 @@ class TestUtils(unittest.TestCase):
             resources_dir = Path(tmpdir) / "resources"
             resources_dir.mkdir()
             test_file = resources_dir / "1.txt"
-            test_file.write_text("test content", "utf8")
+            test_file.write_text("test content")
 
             # Temporarily change working directory for this test
             original_cwd = os.getcwd()

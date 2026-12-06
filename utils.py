@@ -9,4 +9,4 @@ def parse_lines[T](func: Callable[[str], T], string: str) -> list[T]:
 
 def read_input(day: int) -> str:
     """Read an input from a file"""
-    return Path(f"resources/{day}.txt").read_text("utf8")
+    return Path(f"resources/{day}.txt").read_text()
