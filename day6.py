@@ -1,10 +1,10 @@
-import networkx as nx
+from networkx import Graph, center
 
 from utils import parse_lines, read_input
 
 
-def middle(lights: nx.Graph[int]) -> int:
-    return nx.center(lights)[0]
+def middle(lights: Graph[int]) -> int:
+    return center(lights)[0]
 
 
 def parse_adjacency(string: str) -> tuple[int, list[int]]:
@@ -12,8 +12,8 @@ def parse_adjacency(string: str) -> tuple[int, list[int]]:
     return int(origin), list(map(int, rest.split(",")))
 
 
-def parse_lights(string: str) -> nx.Graph[int]:
-    return nx.Graph(dict(parse_lines(parse_adjacency, string)))
+def parse_lights(string: str) -> Graph[int]:
+    return Graph(dict(parse_lines(parse_adjacency, string)))
 
 
 if __name__ == "__main__":
