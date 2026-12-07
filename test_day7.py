@@ -1,7 +1,7 @@
-from day7 import ExactPoint, HalfwayPoint, RelativePoint, parse_points
+from day7 import AbsoluteRule, MidpointRule, RelativeRule, parse_rules
 from utils import Point
 
-POINTS = parse_points("""A is at 10606,13707
+RULES = parse_rules("""A is at 10606,13707
 B is +17,-161 from A
 C is -91,+60 from D
 E is at 10379,13888
@@ -11,18 +11,18 @@ F is at 9960,13817
 D is between E and B""")
 
 
-def test_parse_points():
-    assert POINTS == {
-        "A": ExactPoint(10606, 13707),
-        "B": RelativePoint("A", 17, -161),
-        "C": RelativePoint("D", -91, 60),
-        "E": ExactPoint(10379, 13888),
-        "G": RelativePoint("H", 0, 0),
-        "SHOVEL": HalfwayPoint("F", "C"),
-        "F": ExactPoint(9960, 13817),
-        "D": HalfwayPoint("E", "B"),
+def test_parse_rules():
+    assert RULES == {
+        "A": AbsoluteRule(10606, 13707),
+        "B": RelativeRule("A", 17, -161),
+        "C": RelativeRule("D", -91, 60),
+        "E": AbsoluteRule(10379, 13888),
+        "G": RelativeRule("H", 0, 0),
+        "SHOVEL": MidpointRule("F", "C"),
+        "F": AbsoluteRule(9960, 13817),
+        "D": MidpointRule("E", "B"),
     }
 
 
 def test_resolve():
-    assert POINTS["SHOVEL"].resolve(POINTS) == Point(10185, 13797)
+    assert RULES["SHOVEL"].resolve(RULES) == Point(10185, 13797)

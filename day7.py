@@ -4,65 +4,62 @@ from typing import Protocol
 from utils import Point, parse_lines, read_input
 
 
-class ResolvablePoint(Protocol):
-    def resolve(self, points: dict[str, ResolvablePoint]) -> Point: ...
+class LocationRule(Protocol):
+    def resolve(self, rules: dict[str, LocationRule]) -> Point: ...
 
 
 @dataclass(frozen=True, slots=True)
-class ExactPoint(ResolvablePoint):
+class AbsoluteRule(LocationRule):
     x: int
     y: int
 
-    def resolve(self, points: dict[str, ResolvablePoint]) -> Point:
+    def resolve(self, rules: dict[str, LocationRule]) -> Point:
         return Point(self.x, self.y)
 
 
 @dataclass(frozen=True, slots=True)
-class RelativePoint(ResolvablePoint):
+class RelativeRule(LocationRule):
     other: str
     x: int
     y: int
 
-    def resolve(self, points: dict[str, ResolvablePoint]) -> Point:
-        other_resolved = points[self.other].resolve(points)
-        return Point(other_resolved.x + self.x, other_resolved.y + self.y)
+    def resolve(self, rules: dict[str, LocationRule]) -> Point:
+        other = rules[self.other].resolve(rules)
+        return Point(other.x + self.x, other.y + self.y)
 
 
 @dataclass(frozen=True, slots=True)
-class HalfwayPoint(ResolvablePoint):
+class MidpointRule(LocationRule):
     first: str
     second: str
 
-    def resolve(self, points: dict[str, ResolvablePoint]) -> Point:
-        first_resolved = points[self.first].resolve(points)
-        second_resolved = points[self.second].resolve(points)
-        return Point(
-            (first_resolved.x + second_resolved.x) // 2,
-            (first_resolved.y + second_resolved.y) // 2,
-        )
+    def resolve(self, rules: dict[str, LocationRule]) -> Point:
+        first = rules[self.first].resolve(rules)
+        second = rules[self.second].resolve(rules)
+        return Point((first.x + second.x) // 2, (first.y + second.y) // 2)
 
 
-def parse_point(string: str) -> tuple[str, ResolvablePoint]:
+def parse_rule(string: str) -> tuple[str, LocationRule]:
     tokens = string.split()
     assert tokens[1] == "is"
     match tokens[2]:
         case "at":
             x, y = tokens[3].split(",")
-            return tokens[0], ExactPoint(int(x), int(y))
+            return tokens[0], AbsoluteRule(int(x), int(y))
         case "between":
             assert tokens[4] == "and"
-            return tokens[0], HalfwayPoint(tokens[3], tokens[5])
+            return tokens[0], MidpointRule(tokens[3], tokens[5])
         case _:
             assert tokens[3] == "from"
             x, y = tokens[2].split(",")
-            return tokens[0], RelativePoint(tokens[4], int(x), int(y))
+            return tokens[0], RelativeRule(tokens[4], int(x), int(y))
 
 
-def parse_points(string: str) -> dict[str, ResolvablePoint]:
-    return dict(parse_lines(parse_point, string))
+def parse_rules(string: str) -> dict[str, LocationRule]:
+    return dict(parse_lines(parse_rule, string))
 
 
 if __name__ == "__main__":
-    points = parse_points(read_input(7))
-    print(points["SHOVEL"].resolve(points))
-    print(points["X"].resolve(points))  # TODO: Fix backwards lookup
+    rules = parse_rules(read_input(7))
+    print(rules["SHOVEL"].resolve(rules))
+    print(rules["X"].resolve(rules))  # TODO: Fix backwards lookup
