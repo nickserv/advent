@@ -10,22 +10,19 @@ class LocationRule(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class AbsoluteRule(LocationRule):
-    x: int
-    y: int
+    point: Point
 
     def resolve(self, rules: dict[str, LocationRule]) -> Point:
-        return Point(self.x, self.y)
+        return self.point
 
 
 @dataclass(frozen=True, slots=True)
 class RelativeRule(LocationRule):
     other: str
-    x: int
-    y: int
+    offset: Point
 
     def resolve(self, rules: dict[str, LocationRule]) -> Point:
-        other = rules[self.other].resolve(rules)
-        return Point(other.x + self.x, other.y + self.y)
+        return rules[self.other].resolve(rules) + self.offset
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,9 +31,9 @@ class MidpointRule(LocationRule):
     second: str
 
     def resolve(self, rules: dict[str, LocationRule]) -> Point:
-        first = rules[self.first].resolve(rules)
-        second = rules[self.second].resolve(rules)
-        return Point((first.x + second.x) // 2, (first.y + second.y) // 2)
+        total = rules[self.first].resolve(rules) + rules[self.second].resolve(rules)
+        assert total % 2 == Point(0, 0)
+        return total // 2
 
 
 def parse_rule(string: str) -> tuple[str, LocationRule]:
@@ -44,15 +41,13 @@ def parse_rule(string: str) -> tuple[str, LocationRule]:
     assert tokens[1] == "is"
     match tokens[2]:
         case "at":
-            x, y = tokens[3].split(",")
-            return tokens[0], AbsoluteRule(int(x), int(y))
+            return tokens[0], AbsoluteRule(Point.parse(tokens[3]))
         case "between":
             assert tokens[4] == "and"
             return tokens[0], MidpointRule(tokens[3], tokens[5])
         case _:
             assert tokens[3] == "from"
-            x, y = tokens[2].split(",")
-            return tokens[0], RelativeRule(tokens[4], int(x), int(y))
+            return tokens[0], RelativeRule(tokens[4], Point.parse(tokens[2]))
 
 
 def parse_rules(string: str) -> dict[str, LocationRule]:

@@ -20,5 +20,20 @@ class Point:
     x: int
     y: int
 
+    @staticmethod
+    def parse(string: str) -> Point:
+        """Parses a string of "x,y" into a Point"""
+        x, _, y = string.partition(",")
+        return Point(int(x), int(y))
+
+    def __add__(self, other: Point) -> Point:
+        return Point(self.x + other.x, self.y + other.y)
+
+    def __floordiv__(self, other: int) -> Point:
+        return Point(self.x // other, self.y // other)
+
+    def __mod__(self, other: int) -> Point:
+        return Point(self.x % other, self.y % other)
+
     def __str__(self) -> str:
         return f"{self.x},{self.y}"

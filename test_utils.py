@@ -22,5 +22,17 @@ def test_read_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 class TestPoint:
+    def test_parse(self):
+        assert utils.Point.parse("1,2") == utils.Point(1, 2)
+
+    def test_add(self):
+        assert utils.Point(1, 2) + utils.Point(3, 4) == utils.Point(4, 6)
+
+    def test_div(self):
+        assert utils.Point(2, 4) // 2 == utils.Point(1, 2)
+
+    def test_mod(self):
+        assert utils.Point(2, 3) % 2 == utils.Point(0, 1)
+
     def test_str(self):
         assert str(utils.Point(1, 2)) == "1,2"
