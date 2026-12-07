@@ -19,3 +19,8 @@ def test_read_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.chdir(tmp_path)
     content = utils.read_input(1)
     assert content == "test content"
+
+
+class TestPoint:
+    def test_str(self):
+        assert str(utils.Point(1, 2)) == "1,2"
