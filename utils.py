@@ -35,5 +35,8 @@ class Point:
     def __mod__(self, other: int) -> Point:
         return Point(self.x % other, self.y % other)
 
+    def __divmod__(self, other: int) -> tuple[Point, Point]:
+        return self // other, self % other
+
     def __str__(self) -> str:
         return f"{self.x},{self.y}"

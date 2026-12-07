@@ -32,8 +32,9 @@ class MidpointRule(LocationRule):
 
     def resolve(self, rules: dict[str, LocationRule]) -> Point:
         total = rules[self.first].resolve(rules) + rules[self.second].resolve(rules)
-        assert total % 2 == Point(0, 0)
-        return total // 2
+        midpoint, remainder = divmod(total, 2)
+        assert remainder == Point(0, 0)
+        return midpoint
 
 
 def parse_rule(string: str) -> tuple[str, LocationRule]:
