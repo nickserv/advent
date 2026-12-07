@@ -1,4 +1,4 @@
-from day7 import AbsoluteRule, MidpointRule, RelativeRule, parse_rules
+from day7 import AbsoluteRule, MidpointRule, RelativeRule, parse_rules, resolve
 from utils import Point
 
 RULES = parse_rules("""A is at 10606,13707
@@ -25,4 +25,4 @@ def test_parse_rules():
 
 
 def test_resolve():
-    assert RULES["SHOVEL"].resolve(RULES) == Point(10185, 13797)
+    assert resolve(RULES, "SHOVEL") == Point(10185, 13797)
