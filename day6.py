@@ -1,21 +1,19 @@
-import re
-
 import networkx as nx
 
-from utils import read_input
+from utils import parse_lines, read_input
 
 
 def middle(lights: nx.Graph[int]) -> int:
     return nx.center(lights)[0]
 
 
+def parse_adjacency(string: str) -> tuple[int, list[int]]:
+    origin, _, rest = string.partition("-")
+    return int(origin), list(map(int, rest.split(",")))
+
+
 def parse_lights(string: str) -> nx.Graph[int]:
-    graph: nx.Graph[int] = nx.Graph()
-    for line in string.splitlines():
-        light, *neighbors = map(int, re.split(r"[\-,]", line))
-        for neighbor in neighbors:
-            graph.add_edge(light, neighbor)
-    return graph
+    return nx.Graph(dict(parse_lines(parse_adjacency, string)))
 
 
 if __name__ == "__main__":
