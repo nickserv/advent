@@ -24,6 +24,6 @@ unsound-return = "error"
 return-type-inference = "always"
 
 [tool.pytest]
-addopts = ["--import-mode=importlib", "--disable-plugin-autoload"]
+addopts = ["--import-mode=importlib", "--quiet", "--disable-plugin-autoload"]
 pythonpath = ["."]
 strict = true
