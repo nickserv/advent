@@ -41,13 +41,14 @@ def parse_rule(string: str) -> tuple[str, LocationRule]:
     assert tokens[1] == "is"
     match tokens[2]:
         case "at":
-            return tokens[0], AbsoluteRule(Point.parse(tokens[3]))
+            rule = AbsoluteRule(Point.parse(tokens[3]))
         case "between":
             assert tokens[4] == "and"
-            return tokens[0], MidpointRule(tokens[3], tokens[5])
+            rule = MidpointRule(tokens[3], tokens[5])
         case _:
             assert tokens[3] == "from"
-            return tokens[0], RelativeRule(tokens[4], Point.parse(tokens[2]))
+            rule = RelativeRule(tokens[4], Point.parse(tokens[2]))
+    return (tokens[0], rule)
 
 
 def parse_rules(string: str) -> dict[str, LocationRule]:
