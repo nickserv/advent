@@ -1,20 +1,12 @@
 import pytest
 
-from day7 import (
-    AbsoluteRule,
-    MidpointRule,
-    RelativeRule,
-    Rules,
-    parse_rule,
-    parse_rules,
-    resolve,
-)
+import day7 as day
 from utils import Point
 
 RULES = {
-    "X": AbsoluteRule(Point(123, 456)),
-    "Y": RelativeRule("X", Point(-2, 8)),
-    "Z": MidpointRule("X", "Y"),
+    "X": day.AbsoluteRule(Point(123, 456)),
+    "Y": day.RelativeRule("X", Point(-2, 8)),
+    "Z": day.MidpointRule("X", "Y"),
 }
 
 
@@ -28,7 +20,7 @@ RULES = {
 )
 def test_parse_rule(string: str):
     name = string.split(maxsplit=1)[0]
-    assert parse_rule(string) == (name, RULES[name])
+    assert day.parse_rule(string) == (name, RULES[name])
 
 
 @pytest.mark.parametrize(
@@ -40,7 +32,7 @@ def test_parse_rule(string: str):
     ],
 )
 def test_resolve(name: str, resolved: Point):
-    assert resolve(RULES, name) == resolved
+    assert day.resolve(RULES, name) == resolved
 
 
 EXAMPLE_INPUT = """A is at 10606,13707
@@ -54,8 +46,8 @@ D is between E and B"""
 
 
 @pytest.fixture(scope="module")
-def example() -> Rules:
-    return parse_rules(EXAMPLE_INPUT)
+def example() -> day.Rules:
+    return day.parse_rules(EXAMPLE_INPUT)
 
 
 @pytest.mark.parametrize(
@@ -68,6 +60,6 @@ def example() -> Rules:
         ("SHOVEL", Point(10185, 13797)),
     ],
 )
-def test_example(name: str, resolved: Point, example: Rules):
+def test_example(name: str, resolved: Point, example: day.Rules):
     """Integration test with complete example from part 1"""
-    assert resolve(example, name) == resolved
+    assert day.resolve(example, name) == resolved

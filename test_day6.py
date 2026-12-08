@@ -1,6 +1,6 @@
-from day6 import middle, parse_lights
+import day6 as day
 
-LIGHTS = parse_lights("""7-8
+LIGHTS = day.parse_lights("""7-8
 6-9,8
 1-4,6
 5-7,6,2
@@ -12,4 +12,4 @@ LIGHTS = parse_lights("""7-8
 def test_middle():
     assert len(LIGHTS.edges) == 12
     assert len(LIGHTS.nodes) == 9
-    assert middle(LIGHTS) == 6
+    assert day.middle(LIGHTS) == 6
