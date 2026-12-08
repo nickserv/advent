@@ -1,28 +1,73 @@
-from day7 import AbsoluteRule, MidpointRule, RelativeRule, parse_rules, resolve
+import pytest
+
+from day7 import (
+    AbsoluteRule,
+    MidpointRule,
+    RelativeRule,
+    Rules,
+    parse_rule,
+    parse_rules,
+    resolve,
+)
 from utils import Point
 
-RULES = parse_rules("""A is at 10606,13707
+RULES = {
+    "X": AbsoluteRule(Point(123, 456)),
+    "Y": RelativeRule("X", Point(-2, 8)),
+    "Z": MidpointRule("X", "Y"),
+}
+
+
+@pytest.mark.parametrize(
+    "string",
+    [
+        "X is at 123,456",
+        "Y is -2,+8 from X",
+        "Z is between X and Y",
+    ],
+)
+def test_parse_rule(string: str):
+    name = string.split(maxsplit=1)[0]
+    assert parse_rule(string) == (name, RULES[name])
+
+
+@pytest.mark.parametrize(
+    ("name", "resolved"),
+    [
+        ("X", Point(123, 456)),
+        ("Y", Point(121, 464)),
+        ("Z", Point(122, 460)),
+    ],
+)
+def test_resolve(name: str, resolved: Point):
+    assert resolve(RULES, name) == resolved
+
+
+EXAMPLE_INPUT = """A is at 10606,13707
 B is +17,-161 from A
 C is -91,+60 from D
 E is at 10379,13888
 G is +0,-0 from H
 SHOVEL is between F and C
 F is at 9960,13817
-D is between E and B""")
+D is between E and B"""
 
 
-def test_parse_rules():
-    assert RULES == {
-        "A": AbsoluteRule(Point(10606, 13707)),
-        "B": RelativeRule("A", Point(17, -161)),
-        "C": RelativeRule("D", Point(-91, 60)),
-        "E": AbsoluteRule(Point(10379, 13888)),
-        "G": RelativeRule("H", Point(0, 0)),
-        "SHOVEL": MidpointRule("F", "C"),
-        "F": AbsoluteRule(Point(9960, 13817)),
-        "D": MidpointRule("E", "B"),
-    }
+@pytest.fixture(scope="module")
+def example() -> Rules:
+    return parse_rules(EXAMPLE_INPUT)
 
 
-def test_resolve():
-    assert resolve(RULES, "SHOVEL") == Point(10185, 13797)
+@pytest.mark.parametrize(
+    ("name", "resolved"),
+    [
+        ("F", Point(9960, 13817)),
+        ("B", Point(10623, 13546)),
+        ("D", Point(10501, 13717)),
+        ("C", Point(10410, 13777)),
+        ("SHOVEL", Point(10185, 13797)),
+    ],
+)
+def test_example(name: str, resolved: Point, example: Rules):
+    """Integration test with complete example from part 1"""
+    assert resolve(example, name) == resolved

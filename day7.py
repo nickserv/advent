@@ -21,9 +21,10 @@ class MidpointRule:
 
 
 type LocationRule = AbsoluteRule | RelativeRule | MidpointRule
+type Rules = dict[str, LocationRule]
 
 
-def resolve(rules: dict[str, LocationRule], location: str) -> Point:
+def resolve(rules: Rules, location: str) -> Point:
     match rules[location]:
         case AbsoluteRule(point):
             return point
@@ -51,7 +52,7 @@ def parse_rule(string: str) -> tuple[str, LocationRule]:
     return (tokens[0], rule)
 
 
-def parse_rules(string: str) -> dict[str, LocationRule]:
+def parse_rules(string: str) -> Rules:
     return dict(parse_lines(parse_rule, string))
 
 
