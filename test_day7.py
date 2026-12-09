@@ -52,7 +52,7 @@ EXAMPLE_RULES: day.Rules = [
 
 @pytest.mark.parametrize(
     "location",
-    EXAMPLE_EXPECTED := {
+    example_expected := {
         "F": Point(9960, 13817),
         "B": Point(10623, 13546),
         "D": Point(10501, 13717),
@@ -62,4 +62,4 @@ EXAMPLE_RULES: day.Rules = [
 )
 def test_example(location: str):
     """Integration test with complete example from part 1"""
-    assert day.resolve(EXAMPLE_RULES, location) == EXAMPLE_EXPECTED[location]
+    assert day.resolve(EXAMPLE_RULES, location) == example_expected[location]
