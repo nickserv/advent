@@ -1,32 +1,32 @@
 import pytest
 
 import day7 as day
-from utils import Point
+from utils import Point, parse_lines
 
-RULES = {
-    "X": day.AbsoluteRule(Point(123, 456)),
-    "Y": day.RelativeRule("X", Point(-2, 8)),
-    "Z": day.MidpointRule("X", "Y"),
-}
-RULE_IDS = ["AbsoluteRule", "RelativeRule", "MidpointRule"]
+RULES: day.Rules = [
+    day.AbsoluteRule("X", Point(123, 456)),
+    day.RelativeRule("Y", "X", Point(-2, 8)),
+    day.MidpointRule("Z", "X", "Y"),
+]
+RULE_STRINGS = [
+    "X is at 123,456",
+    "Y is -2,+8 from X",
+    "Z is between X and Y",
+]
+RULE_IDS = [type(rule).__name__ for rule in RULES]
 
 
 @pytest.mark.parametrize(
-    "string",
-    [
-        "X is at 123,456",
-        "Y is -2,+8 from X",
-        "Z is between X and Y",
-    ],
+    ("string", "expected"),
+    list(zip(RULE_STRINGS, RULES, strict=True)),
     ids=RULE_IDS,
 )
-def test_parse_rule(string: str):
-    name = string.split(maxsplit=1)[0]
-    assert day.parse_rule(string) == (name, RULES[name])
+def test_parse_rule(string: str, expected: day.LocationRule):
+    assert day.parse_rule(string) == expected
 
 
 @pytest.mark.parametrize(
-    ("name", "resolved"),
+    ("location", "expected"),
     [
         ("X", Point(123, 456)),
         ("Y", Point(121, 464)),
@@ -34,8 +34,8 @@ def test_parse_rule(string: str):
     ],
     ids=RULE_IDS,
 )
-def test_resolve(name: str, resolved: Point):
-    assert day.resolve(RULES, name) == resolved
+def test_resolve(location: str, expected: Point):
+    assert day.resolve(RULES, location) == expected
 
 
 EXAMPLE_INPUT = """A is at 10606,13707
@@ -58,10 +58,10 @@ EXAMPLE_EXPECTED = {
 
 @pytest.fixture(scope="module")
 def example() -> day.Rules:
-    return day.parse_rules(EXAMPLE_INPUT)
+    return parse_lines(day.parse_rule, EXAMPLE_INPUT)
 
 
-@pytest.mark.parametrize("name", EXAMPLE_EXPECTED)
-def test_example(name: str, example: day.Rules):
+@pytest.mark.parametrize("location", EXAMPLE_EXPECTED)
+def test_example(location: str, example: day.Rules):
     """Integration test with complete example from part 1"""
-    assert day.resolve(example, name) == EXAMPLE_EXPECTED[name]
+    assert day.resolve(example, location) == EXAMPLE_EXPECTED[location]

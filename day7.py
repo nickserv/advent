@@ -5,58 +5,57 @@ from utils import Point, parse_lines, read_input
 
 @dataclass(frozen=True, slots=True)
 class AbsoluteRule:
+    target: str
     point: Point
 
 
 @dataclass(frozen=True, slots=True)
 class RelativeRule:
+    target: str
     other: str
     offset: Point
 
 
 @dataclass(frozen=True, slots=True)
 class MidpointRule:
+    target: str
     first: str
     second: str
 
 
 type LocationRule = AbsoluteRule | RelativeRule | MidpointRule
-type Rules = dict[str, LocationRule]
+type Rules = list[LocationRule]
 
 
-def resolve(rules: Rules, location: str) -> Point:
-    match rules[location]:
-        case AbsoluteRule(point):
-            return point
-        case RelativeRule(other, offset):
-            return resolve(rules, other) + offset
-        case MidpointRule(first, second):
-            total = resolve(rules, first) + resolve(rules, second)
-            midpoint, remainder = divmod(total, 2)
-            assert remainder == Point(0, 0)
-            return midpoint
+def resolve(rules: Rules, location: str) -> Point | None:
+    for rule in filter(lambda rule: rule.target == location, rules):
+        match rule:
+            case AbsoluteRule(_, p):
+                return p
+            case RelativeRule(_, other, offset) if p := resolve(rules, other):
+                return p + offset
+            case MidpointRule(_, first, second):
+                if (p1 := resolve(rules, first)) and (p2 := resolve(rules, second)):
+                    midpoint, remainder = divmod(p1 + p2, 2)
+                    assert remainder == Point(0, 0)
+                    return midpoint
 
 
-def parse_rule(string: str) -> tuple[str, LocationRule]:
+def parse_rule(string: str) -> LocationRule:
     tokens = string.split()
     assert tokens[1] == "is"
     match tokens[2]:
         case "at":
-            rule = AbsoluteRule(Point.parse(tokens[3]))
+            return AbsoluteRule(tokens[0], Point.parse(tokens[3]))
         case "between":
             assert tokens[4] == "and"
-            rule = MidpointRule(tokens[3], tokens[5])
+            return MidpointRule(tokens[0], tokens[3], tokens[5])
         case _:
             assert tokens[3] == "from"
-            rule = RelativeRule(tokens[4], Point.parse(tokens[2]))
-    return (tokens[0], rule)
-
-
-def parse_rules(string: str) -> Rules:
-    return dict(parse_lines(parse_rule, string))
+            return RelativeRule(tokens[0], tokens[4], Point.parse(tokens[2]))
 
 
 if __name__ == "__main__":
-    rules = parse_rules(read_input(7))
+    rules = parse_lines(parse_rule, read_input(7))
     print(resolve(rules, "SHOVEL"))
     print(resolve(rules, "X"))  # TODO: Fix backwards lookup
