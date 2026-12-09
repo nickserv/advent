@@ -1,6 +1,7 @@
-def password(seed: str, start: int, length: int, long: bool = False) -> str:
-    if long:
-        start += 100000000000000
+LONG_OFFSET = 10**14
+
+
+def password(seed: str, start: int, length: int) -> str:
     result = seed
     end = start - 1 + length
     step = 0
@@ -14,7 +15,7 @@ if __name__ == "__main__":
     # TODO: Implement parser
     # Not really necessary for this day as the input is so simple and short, but it
     # could be good practice/setup for AoC input parsing in general.
-    args = "krdhjtcf", 1589, 16
+    seed, start, length = "krdhjtcf", 1589, 16
 
-    print(password(*args))
-    print(password(*args, long=True))
+    print(password(seed, start, length))
+    print(password(seed, start + LONG_OFFSET, length))
