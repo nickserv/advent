@@ -49,16 +49,17 @@ EXAMPLE_RULES: day.Rules = [
     day.MidpointRule("D", "E", "B"),
 ]
 
-EXAMPLE_EXPECTED = {
-    "F": Point(9960, 13817),
-    "B": Point(10623, 13546),
-    "D": Point(10501, 13717),
-    "C": Point(10410, 13777),
-    "SHOVEL": Point(10185, 13797),
-}
 
-
-@pytest.mark.parametrize("location", EXAMPLE_EXPECTED)
+@pytest.mark.parametrize(
+    "location",
+    EXAMPLE_EXPECTED := {
+        "F": Point(9960, 13817),
+        "B": Point(10623, 13546),
+        "D": Point(10501, 13717),
+        "C": Point(10410, 13777),
+        "SHOVEL": Point(10185, 13797),
+    },
+)
 def test_example(location: str):
     """Integration test with complete example from part 1"""
     assert day.resolve(EXAMPLE_RULES, location) == EXAMPLE_EXPECTED[location]
