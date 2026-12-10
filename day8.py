@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Self
 
 from utils import read_input
 
@@ -11,12 +12,12 @@ class Password:
     start: int
     length: int
 
-    @staticmethod
-    def parse(string: str) -> Password:
+    @classmethod
+    def parse(cls, string: str) -> Self:
         seed, start, length = (
             line.rsplit(maxsplit=1)[1] for line in string.splitlines()
         )
-        return Password(seed, int(start), int(length))
+        return cls(seed, int(start), int(length))
 
     def generate(self) -> str:
         result = self.seed

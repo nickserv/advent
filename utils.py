@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
 
 
 def parse_lines[T](func: Callable[[str], T], string: str) -> list[T]:
@@ -20,22 +21,22 @@ class Point:
     x: int
     y: int
 
-    @staticmethod
-    def parse(string: str) -> Point:
+    @classmethod
+    def parse(cls, string: str) -> Self:
         """Parses a string of "x,y" into a Point"""
         x, _, y = string.partition(",")
-        return Point(int(x), int(y))
+        return cls(int(x), int(y))
 
-    def __add__(self, other: Point) -> Point:
-        return Point(self.x + other.x, self.y + other.y)
+    def __add__(self, other: Self) -> Self:
+        return self.__class__(self.x + other.x, self.y + other.y)
 
-    def __floordiv__(self, other: int) -> Point:
-        return Point(self.x // other, self.y // other)
+    def __floordiv__(self, other: int) -> Self:
+        return self.__class__(self.x // other, self.y // other)
 
-    def __mod__(self, other: int) -> Point:
-        return Point(self.x % other, self.y % other)
+    def __mod__(self, other: int) -> Self:
+        return self.__class__(self.x % other, self.y % other)
 
-    def __divmod__(self, other: int) -> tuple[Point, Point]:
+    def __divmod__(self, other: int) -> tuple[Self, Self]:
         return self // other, self % other
 
     def __str__(self) -> str:
