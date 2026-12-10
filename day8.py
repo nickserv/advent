@@ -6,31 +6,30 @@ LONG_OFFSET = 10**14
 
 
 @dataclass(slots=True)
-class PasswordSettings:
+class Password:
     seed: str
     start: int
     length: int
 
     @staticmethod
-    def parse(string: str) -> PasswordSettings:
+    def parse(string: str) -> Password:
         seed, start, length = (
             line.rsplit(maxsplit=1)[1] for line in string.splitlines()
         )
-        return PasswordSettings(seed, int(start), int(length))
+        return Password(seed, int(start), int(length))
 
-
-def password(settings: PasswordSettings) -> str:
-    result = settings.seed
-    end = settings.start - 1 + settings.length
-    step = 0
-    while len(result) < end:
-        result += result[step : step * 2 + 1][::-1]
-        step += 1
-    return result[settings.start - 1 : end]
+    def generate(self) -> str:
+        result = self.seed
+        end = self.start - 1 + self.length
+        step = 0
+        while len(result) < end:
+            result += result[step : step * 2 + 1][::-1]
+            step += 1
+        return result[self.start - 1 : end]
 
 
 if __name__ == "__main__":
-    settings = PasswordSettings.parse(read_input(8))
-    print(password(settings))
-    settings.start += LONG_OFFSET
-    print(password(settings))
+    password = Password.parse(read_input(8))
+    print(password.generate())
+    password.start += LONG_OFFSET
+    print(password.generate())

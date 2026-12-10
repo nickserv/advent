@@ -2,14 +2,14 @@ import pytest
 
 import day8 as day
 
-settings = day.PasswordSettings("abcde", 60, 8)
+password = day.Password("abcde", 60, 8)
 
 
 def test_password():
-    assert day.password(settings) == "dceacbed"
+    assert password.generate() == "dceacbed"
 
 
 @pytest.mark.slow
 def test_password_long():
-    settings.start += day.LONG_OFFSET
-    assert day.password(settings) == "edebcaac"
+    password.start += day.LONG_OFFSET
+    assert password.generate() == "edebcaac"
