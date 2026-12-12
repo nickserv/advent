@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import reduce
+from typing import cast
 
 from utils import parse_lines, read_input
 
@@ -26,11 +27,13 @@ class SubtractionInstruction(Instruction):
         return self.x - acc
 
 
+type SimpleInstruction = AdditionInstruction | SubtractionInstruction
+
+
 @dataclass(frozen=True, slots=True)
 class ConditionalInstruction(Instruction):
     greater_than: bool
-    # child: AdditionInstruction | SubtractionInstruction
-    child: Instruction
+    child: SimpleInstruction
 
     def execute(self, acc: int) -> int:
         if (self.greater_than and acc > self.x) or (
@@ -53,8 +56,7 @@ def parse_instruction(string: str) -> Instruction:
         return ConditionalInstruction(
             int(tokens[8]),
             tokens[7] == ">",
-            # TODO: Consider narrowing type to AdditionInstruction | SubtractionInstruction
-            parse_instruction(" ".join(tokens[0:5])),
+            cast(SimpleInstruction, parse_instruction(" ".join(tokens[0:5]))),
         )
     if len(tokens) == 5:
         if tokens[3] == "+":
