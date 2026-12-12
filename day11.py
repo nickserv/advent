@@ -40,6 +40,10 @@ class ConditionalInstruction(Instruction):
         return acc
 
 
+def execute_instructions(instructions: Iterable[Instruction], acc: int) -> int:
+    return reduce(lambda acc, instruction: instruction.execute(acc), instructions, acc)
+
+
 def parse_instruction(string: str) -> Instruction:
     tokens = string.split()
     assert tokens[0] == "acc"
@@ -60,10 +64,6 @@ def parse_instruction(string: str) -> Instruction:
             assert tokens[4] == "acc"
             return SubtractionInstruction(int(tokens[2]))
     raise ValueError(f"Invalid instruction {string!r}")
-
-
-def execute_instructions(instructions: Iterable[Instruction], acc: int) -> int:
-    return reduce(lambda acc, instruction: instruction.execute(acc), instructions, acc)
 
 
 if __name__ == "__main__":
